@@ -1,0 +1,7 @@
+id,transcript,expected
+01,"Great demo, we are excited to start.",Positive
+02,The delivery delay is a concern.,Negative
+03,We meet again Tuesday.,Neutral
+04,Great update.,Neutral
+05,The risk is small and we are happy.,Neutral
+06,There is no problem.,Negative

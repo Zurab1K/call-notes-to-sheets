@@ -1,55 +1,40 @@
-# Auto Notes to Sheets 
+# Auto Notes to Sheets
 
-Production-ready React + Vite experience for “Auto Notes to Sheets,” a tool that converts raw sales or CS call transcripts into structured notes that can be exported to Google Sheets.
+A React and TypeScript app built for SBUHacks 2025. It turns sales and support transcripts into summaries, next steps and CSV exports.
 
-## Features
+## Run the offline checks
 
-- **Audio & Transcript Ingestion** – Upload audio recordings (MP3, WAV, M4A) or paste raw transcript text. Audio is automatically transcribed via AssemblyAI before AI processing.
-- **AI notes dashboard** – See every processed call in an interactive table with summaries, next steps, sentiment, and objection tracking.
-- **Detail view** – Inspect individual calls with executive summaries, action items, tags, and metadata.
-- **Sheets settings** – Manage Google Sheet destinations, auto-sync cadence, and integration health checks.
-- **CSV export** – One-click export mirrors the Google Sheet schema for quick RevOps handoffs.
+From the repository root, use Node.js 22.16 and Python 3.9 or newer. No API credentials or npm packages are needed for these checks.
 
-## Tech stack
+```sh
+python3 evaluate.py
+```
 
-- React 18 + TypeScript + Vite
-- React Router for client-side routing
-- Tailwind CSS for responsive UI
-- AssemblyAI for Speech-to-text
-- NeuralSeek for AI Analysis and summarization
+Expected result is **6/6 regression checks passed**. The script runs the app’s TypeScript sentiment function on [six synthetic calls](data/calls.csv). Each row contains an `id` (string), `transcript` (fictional text) and `expected` (Positive, Neutral or Negative). The labels record expected software behavior. They do not measure accuracy against human judgments.
 
-## Getting started
+[Open the annotated notebook](notebooks/sentiment.ipynb) to see why “There is no problem” gets a negative label.
 
-```bash
-# install deps
-npm install
+## Run the web app
 
-# start dev server
+```sh
+npm ci
 npm run dev
-
-# type-check and build for production
-npm run build
 ```
 
-The app launches at `http://localhost:5173`. No backend is required; AI outputs are mocked client-side for showcasing flows.
+Open the URL printed by Vite. Paste a transcript from the CSV into the upload form to try the text workflow. The CSV is a test fixture for the evaluator. Run `npm run build` to type-check and build the app.
 
-## AI Workflow
+## How analysis works
 
-The upload flow can call your NeuralSeek mAIstro agent directly. Provide the endpoint details via `.env`:
+The local fallback uses keyword rules. Optional integrations use AssemblyAI for audio transcription and a hosted NeuralSeek agent for call analysis. This repository has no model training step. The offline checks cover only the local sentiment rules.
 
-```bash
-cp .env.example .env
-# then edit the values:
-# VITE_ASSEMBLYAI_API_KEY=your_assemblyai_api_key_here
-# VITE_NEURALSEEK_BASE_URL=https://stagingapi.neuralseek.com/v1/<instance>
-# VITE_NEURALSEEK_AGENT=<Agent_Name>
-# VITE_NEURALSEEK_API_KEY=<Bearer token from Integrate > API Keys>
-```
+Keep real credentials out of browser code and version control. Vite exposes `VITE_*` values to the browser. Use a server-side integration for private keys before deployment.
 
-When all three env vars are present, uploads invoke `POST <BASE_URL>/maistro` with the transcript and metadata parameters you saw in the editor. The agent’s variables (`summary`, `actionItems`, `sentimentAnalysis`, etc.) are mapped into the dashboard. If any variable is missing (or the env vars are not set), the UI falls back to the original in-browser mock summarizer so you can still demo without the API.
 ## Project structure
 
 ```
+data/             // synthetic transcripts
+notebooks/        // sentiment walkthrough
+evaluate.py       // offline regression checks
 src/
   components/     // layout + reusable UI
   context/        // calls + sheet state management
